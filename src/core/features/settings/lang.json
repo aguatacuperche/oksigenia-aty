@@ -12,6 +12,8 @@
     "accessstatement": "Accessibility statement",
     "appsettings": "App settings",
     "appversion": "App version",
+    "atykeychain": "Keychain",
+    "atykeychainvalue": "{{$a.ingroup}} of {{$a.total}} items in {{$a.group}}; {{$a.moved}} moved on start, {{$a.failed}} not moved",
     "cannotsyncloggedout": "This site cannot be synchronised because you've logged out. Please try again when you're logged in the site again.",
     "cannotsyncoffline": "Site synchronisation failed because your device is not connected to the internet.",
     "cannotsyncwithoutwifi": "Your device is not connected to Wi-Fi. Connect to a Wi-Fi network or turn off Data Saver in the app settings.",

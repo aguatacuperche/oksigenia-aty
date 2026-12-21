@@ -7,5 +7,6 @@
 - (void)store:(CDVInvokedUrlCommand*)command;
 - (void)delete:(CDVInvokedUrlCommand*)command;
 - (void)deleteCollection:(CDVInvokedUrlCommand*)command;
+- (void)keychainStatus:(CDVInvokedUrlCommand*)command;
 
 @end

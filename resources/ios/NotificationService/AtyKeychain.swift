@@ -1,6 +1,7 @@
 // The phone's key for encrypted notices, as the push plugin keeps it in the keychain (Crypto.swift of
 // @moodlehq/phonegap-plugin-push): a generic password under the account "<CFBundleName of the app>.privatekey", readable
-// after the first unlock. The extension reaches it through the app's keychain access group, in both entitlements.
+// after the first unlock. The extension reaches it through the app's keychain access group or, since 5.2.8, the app
+// group's (AtyKeychainGroup), both in its entitlements; the query names no group, so it finds the key in either.
 import Foundation
 import Security
 

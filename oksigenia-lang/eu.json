@@ -17,6 +17,8 @@
     "core.login.connectingtosite": "Zure plataformara konektatzen…",
     "core.login.siteaddresshelp": "Nabigatzailean erabiltzen duzun helbide bera, https://-rekin edo gabe.",
     "core.login.siteintro": "Eskaneatu zure erakundearen QR kodea, edo idatzi bere plataformaren helbidea.",
+    "core.settings.atykeychain": "Giltzatakoa",
+    "core.settings.atykeychainvalue": "{{$a.total}} elementutatik {{$a.ingroup}} {{$a.group}} taldean; {{$a.moved}} mugituta abiaraztean eta {{$a.failed}} mugitu gabe",
     "core.settings.oksigeniacredit": "Oksigenia Aty, Oksigenia SL-rena. Moodle™ aplikazioan oinarritua (Apache 2.0), Oksigenia SL-k moldatua.",
     "core.aty.biometric": "Hatz-marka edo aurpegia",
     "core.aty.biometricaskdisable": "Hatz-markarekin edo aurpegiarekin sar zaitezke. Hori erabiltzeari utzi eta PINarekin bakarrik sartu nahi duzu?",

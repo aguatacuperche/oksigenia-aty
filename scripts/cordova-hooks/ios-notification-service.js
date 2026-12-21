@@ -175,10 +175,14 @@ function writeExtensionFiles(projectRoot, iosRoot, appInfo, appId, projectName, 
         },
     }));
 
-    // The app's default keychain access group is its App ID; the push plugin keeps its key there, without naming a group.
-    writeIfChanged(path.join(dir, ENTITLEMENTS), plist.build({
-        'keychain-access-groups': [`$(AppIdentifierPrefix)${appId}`],
-    }));
+    // The app's default keychain access group is its App ID, where the push plugin kept its key until 5.2.8; since then
+    // it goes to the app group's (AtyKeychainGroup in the app's Info.plist), which survives a transfer of the app. The
+    // extension reads it without naming a group, so it shares both.
+    const entitlements = { 'keychain-access-groups': [`$(AppIdentifierPrefix)${appId}`] };
+    if (appInfo.AtyKeychainGroup) {
+        entitlements['com.apple.security.application-groups'] = [appInfo.AtyKeychainGroup];
+    }
+    writeIfChanged(path.join(dir, ENTITLEMENTS), plist.build(entitlements));
 
     writeIfChanged(path.join(dir, XCCONFIG), settings);
 }

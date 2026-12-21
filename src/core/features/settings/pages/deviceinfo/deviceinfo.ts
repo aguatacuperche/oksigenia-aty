@@ -25,6 +25,7 @@ import { CoreConfig } from '@services/config';
 import { CoreToasts } from '@services/overlays/toasts';
 import { CoreNavigator } from '@services/navigator';
 import { CorePlatform } from '@services/platform';
+import { CoreNative } from '@features/native/services/native';
 import { CoreNetwork, CoreNetworkConnectionType } from '@services/network';
 import { CoreLoginHelper } from '@features/login/services/login-helper';
 import { CoreSitesFactory } from '@services/sites-factory';
@@ -63,6 +64,7 @@ interface CoreSettingsDeviceInfo {
     pushId?: string;
     localNotifAvailable: string;
     encryptedPushSupported?: boolean;
+    keychain?: string; // Oksigenia Aty, iOS: where the keychain items are.
 }
 
 /**
@@ -206,6 +208,23 @@ export default class CoreSettingsDeviceInfoPage {
             await CorePromiseUtils.ignoreErrors(CorePushNotifications.getPublicKey()) :
             undefined;
         this.deviceInfo.encryptedPushSupported = publicKey !== undefined;
+
+        // Oksigenia Aty: on iOS, whether the keychain items are already in the app group, where a transfer of the app to
+        // another developer account does not lose them.
+        if (CorePlatform.isIOS()) {
+            const keychain = await CorePromiseUtils.ignoreErrors(CoreNative.plugin('secureStorage')?.keychainStatus());
+            if (keychain?.group) {
+                this.deviceInfo.keychain = Translate.instant('core.settings.atykeychainvalue', {
+                    $a: {
+                        ingroup: keychain.inGroup,
+                        total: keychain.inGroup + keychain.outside,
+                        group: keychain.group,
+                        moved: (keychain.lastMove.moved ?? 0) + (keychain.lastMove.copied ?? 0),
+                        failed: keychain.lastMove.failed ?? 0,
+                    },
+                });
+            }
+        }
     }
 
     /**

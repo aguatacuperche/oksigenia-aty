@@ -17,6 +17,8 @@
     "core.login.connectingtosite": "A ligar à tua plataforma…",
     "core.login.siteaddresshelp": "O mesmo endereço que usas no navegador, com ou sem https://.",
     "core.login.siteintro": "Lê o código QR da tua instituição ou escreve o endereço da sua plataforma.",
+    "core.settings.atykeychain": "Porta-chaves",
+    "core.settings.atykeychainvalue": "{{$a.ingroup}} de {{$a.total}} elementos em {{$a.group}}; {{$a.moved}} movidos ao abrir a app e {{$a.failed}} por mover",
     "core.settings.oksigeniacredit": "Oksigenia Aty, da Oksigenia SL. Baseada na aplicação Moodle™ (Apache 2.0), modificada pela Oksigenia SL.",
     "core.aty.biometric": "Impressão digital ou rosto",
     "core.aty.biometricaskdisable": "Podes entrar com a tua impressão digital ou o teu rosto. Queres deixar de os usar e entrar só com o teu PIN?",

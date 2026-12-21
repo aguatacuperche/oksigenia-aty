@@ -86,7 +86,7 @@ index 5f4a845..b724550 100644
          this.runBiometricActivity(args, BiometricActivityType.LOAD_SECRET);
      }
 diff --git a/node_modules/cordova-plugin-fingerprint-aio/src/ios/Fingerprint.swift b/node_modules/cordova-plugin-fingerprint-aio/src/ios/Fingerprint.swift
-index 094e5b7..6020c65 100644
+index 094e5b7..ecd38aa 100644
 --- a/node_modules/cordova-plugin-fingerprint-aio/src/ios/Fingerprint.swift
 +++ b/node_modules/cordova-plugin-fingerprint-aio/src/ios/Fingerprint.swift
 @@ -199,6 +199,23 @@ enum PluginError:Int {
@@ -113,6 +113,87 @@ index 094e5b7..6020c65 100644
      override func pluginInitialize() {
          super.pluginInitialize()
      }
+@@ -277,15 +294,61 @@ class Secret {
+                                     kSecAttrAccessControl as String: getBioSecAccessControl(invalidateOnEnrollment: invalidateOnEnrollment),
+                                     kSecValueData as String: password]
+ 
+-        let status = SecItemAdd(query as CFDictionary, nil)
++        let status = Secret.addToKeychainGroup(query)
+         guard status == errSecSuccess else { throw KeychainError(status: status) }
+     }
+ 
++    // Oksigenia Aty: the access group of the app group named by AtyKeychainGroup in Info.plist, which survives a transfer
++    // of the app to another developer account; nil in a build without it.
++    static func keychainGroup() -> String? {
++        guard let group = Bundle.main.infoDictionary?["AtyKeychainGroup"] as? String, !group.isEmpty else {
++            return nil
++        }
++        return group
++    }
++
++    // Oksigenia Aty: adds the item to the app group's access group, or to the app's own if the build cannot use it.
++    static func addToKeychainGroup(_ query: [String: Any]) -> OSStatus {
++        if let group = keychainGroup() {
++            var grouped = query
++            grouped[kSecAttrAccessGroup as String] = group
++            let status = SecItemAdd(grouped as CFDictionary, nil)
++            if status != errSecMissingEntitlement {
++                return status
++            }
++        }
++        return SecItemAdd(query as CFDictionary, nil)
++    }
++
++    // Oksigenia Aty: once the user has unlocked the PIN, a copy left in the app's own access group (saved by a version
++    // before the app group) is saved again in the app group's and deleted. It cannot move on start: reading it needs the
++    // user's face or finger.
++    func moveToKeychainGroup(_ secret: String, from itemGroup: String?) {
++        guard let group = Secret.keychainGroup(), let itemGroup = itemGroup, itemGroup != group else {
++            return
++        }
++        let password = secret.data(using: String.Encoding.utf8)!
++        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
++                                    kSecAttrAccount as String: Secret.keyName,
++                                    kSecAttrAccessGroup as String: group,
++                                    kSecAttrAccessControl as String: getBioSecAccessControl(invalidateOnEnrollment: true),
++                                    kSecValueData as String: password]
++        let status = SecItemAdd(query as CFDictionary, nil)
++        guard status == errSecSuccess || status == errSecDuplicateItem else {
++            return
++        }
++        let old: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
++                                  kSecAttrAccount as String: Secret.keyName,
++                                  kSecAttrAccessGroup as String: itemGroup]
++        SecItemDelete(old as CFDictionary)
++    }
++
+     func load(_ prompt: String) throws -> String {
+         let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+                                     kSecAttrAccount as String: Secret.keyName,
+                                     kSecMatchLimit as String: kSecMatchLimitOne,
+                                     kSecReturnData as String : kCFBooleanTrue,
++                                    kSecReturnAttributes as String : kCFBooleanTrue,
+                                     kSecAttrAccessControl as String: getBioSecAccessControl(invalidateOnEnrollment: true),
+                                     kSecUseOperationPrompt as String: prompt]
+ 
+@@ -293,13 +356,15 @@ class Secret {
+         let status = SecItemCopyMatching(query as CFDictionary, &item)
+         guard status == errSecSuccess else { throw KeychainError(status: status) }
+ 
+-        guard let passwordData = item as? Data,
++        guard let existingItem = item as? [String: Any],
++            let passwordData = existingItem[kSecValueData as String] as? Data,
+             let password = String(data: passwordData, encoding: String.Encoding.utf8)
+-            // let account = existingItem[kSecAttrAccount as String] as? String
+             else {
+                 throw KeychainError(status: errSecInternalError)
+         }
+ 
++        moveToKeychainGroup(password, from: existingItem[kSecAttrAccessGroup as String] as? String)
++
+         return password
+     }
+ 
 diff --git a/node_modules/cordova-plugin-fingerprint-aio/www/Fingerprint.js b/node_modules/cordova-plugin-fingerprint-aio/www/Fingerprint.js
 index e54a53b..d79f9e7 100644
 --- a/node_modules/cordova-plugin-fingerprint-aio/www/Fingerprint.js

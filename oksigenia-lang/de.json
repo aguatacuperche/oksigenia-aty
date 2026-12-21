@@ -17,6 +17,8 @@
     "core.login.connectingtosite": "Verbindung zu deiner Plattform…",
     "core.login.siteaddresshelp": "Dieselbe Adresse wie im Browser, mit oder ohne https://.",
     "core.login.siteintro": "Scanne den QR-Code deiner Einrichtung oder gib die Adresse ihrer Plattform ein.",
+    "core.settings.atykeychain": "Schlüsselbund",
+    "core.settings.atykeychainvalue": "{{$a.ingroup}} von {{$a.total}} Einträgen in {{$a.group}}; {{$a.moved}} beim Start verschoben, {{$a.failed}} nicht verschoben",
     "core.settings.oksigeniacredit": "Oksigenia Aty, von Oksigenia SL. Basiert auf der Moodle™-App (Apache 2.0), angepasst von Oksigenia SL.",
     "core.aty.biometric": "Fingerabdruck oder Gesicht",
     "core.aty.biometricaskdisable": "Du kannst dich mit Fingerabdruck oder Gesicht anmelden. Möchtest du das beenden und dich nur mit deiner PIN anmelden?",

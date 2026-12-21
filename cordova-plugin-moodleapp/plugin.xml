@@ -43,6 +43,8 @@
         <config-file target="config.xml" parent="/*">
             <feature name="SecureStorage">
                 <param name="ios-package" value="SecureStorage" />
+                <!-- Oksigenia Aty: on start, so the keychain items move to the app group before anything reads them. -->
+                <param name="onload" value="true" />
             </feature>
         </config-file>
 

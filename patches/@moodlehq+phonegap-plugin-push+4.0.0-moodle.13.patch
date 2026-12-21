@@ -51,6 +51,50 @@ index 804d45b..f4bcfe5 100644
  }
  
  - (void)userNotificationCenter:(UNUserNotificationCenter *)center
+diff --git a/node_modules/@moodlehq/phonegap-plugin-push/src/ios/Crypto.swift b/node_modules/@moodlehq/phonegap-plugin-push/src/ios/Crypto.swift
+index c4db6d2..f0c0f97 100644
+--- a/node_modules/@moodlehq/phonegap-plugin-push/src/ios/Crypto.swift
++++ b/node_modules/@moodlehq/phonegap-plugin-push/src/ios/Crypto.swift
+@@ -14,6 +14,21 @@ import Sodium
+     static var PRIVATE_TAG = (Bundle.main.infoDictionary?[kCFBundleNameKey as String] as! String) + ".privatekey"
+     static var PUBLIC_TAG = (Bundle.main.infoDictionary?[kCFBundleNameKey as String] as! String) + ".publickey"
+     
++    // Oksigenia Aty: the keys go to the access group of the app group named by AtyKeychainGroup in Info.plist, which
++    // survives a transfer of the app to another developer account, or to the app's own group if the build cannot use it.
++    // The notification service extension reads them from there; nothing that reads them names a group.
++    static func addToKeychainGroup(_ query: [String: Any]) -> OSStatus {
++        if let group = Bundle.main.infoDictionary?["AtyKeychainGroup"] as? String, !group.isEmpty {
++            var grouped = query
++            grouped[kSecAttrAccessGroup as String] = group
++            let status = SecItemAdd(grouped as CFDictionary, nil)
++            if status != errSecMissingEntitlement {
++                return status
++            }
++        }
++        return SecItemAdd(query as CFDictionary, nil)
++    }
++
+     @objc static func generateKeypair() -> Bool {
+         if #available(iOS 13, *) {
+             let sodium = Sodium()
+@@ -26,7 +41,7 @@ import Sodium
+                 kSecValueData as String: Data.init(bytes: keypair!.secretKey),
+                 kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+             ]
+-            let privateStatus = SecItemAdd(privateQuery as CFDictionary, nil)
++            let privateStatus = addToKeychainGroup(privateQuery)
+             
+             let publicQuery: [String: Any] = [
+                 kSecClass as String: kSecClassGenericPassword,
+@@ -34,7 +49,7 @@ import Sodium
+                 kSecValueData as String: Data.init(bytes: keypair!.publicKey),
+                 kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+             ]
+-            let publicStatus = SecItemAdd(publicQuery as CFDictionary, nil)
++            let publicStatus = addToKeychainGroup(publicQuery)
+             
+             if privateStatus == errSecSuccess && publicStatus == errSecSuccess {
+                 return true
 diff --git a/node_modules/@moodlehq/phonegap-plugin-push/src/ios/EncryptionHandler.m b/node_modules/@moodlehq/phonegap-plugin-push/src/ios/EncryptionHandler.m
 index 1ee2277..016355f 100644
 --- a/node_modules/@moodlehq/phonegap-plugin-push/src/ios/EncryptionHandler.m

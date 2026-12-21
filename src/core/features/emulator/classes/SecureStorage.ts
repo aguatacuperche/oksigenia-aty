@@ -49,6 +49,15 @@ export class SecureStorageMock implements SecureStorage {
     }
 
     /**
+     * Where the keychain items are: there is no keychain here.
+     *
+     * @returns An empty status.
+     */
+    async keychainStatus(): Promise<{ group: string; inGroup: number; outside: number; lastMove: Record<string, number> }> {
+        return { group: '', inGroup: 0, outside: 0, lastMove: {} };
+    }
+
+    /**
      * Get the prefix to add to a name, including the collection.
      *
      * @param collection Collection name.

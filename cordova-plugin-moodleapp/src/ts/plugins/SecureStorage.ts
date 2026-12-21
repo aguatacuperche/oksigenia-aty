@@ -82,4 +82,26 @@ export class SecureStorage {
         });
     }
 
+    /**
+     * Oksigenia Aty, iOS only: where the keychain items are. They move on start to the access group of the app group,
+     * which survives a transfer of the app to another developer account (SecureStorage.m).
+     *
+     * @returns The app group, how many items are in it and outside it, and what the last start moved.
+     */
+    async keychainStatus(): Promise<SecureStorageKeychainStatus> {
+        return new Promise((resolve, reject) => {
+            cordova.exec(resolve, reject, 'SecureStorage', 'keychainStatus', []);
+        });
+    }
+
 }
+
+/**
+ * Where the keychain items are (Oksigenia Aty, iOS).
+ */
+export type SecureStorageKeychainStatus = {
+    group: string; // The app group, or empty in a build without it.
+    inGroup: number; // Items in its access group.
+    outside: number; // Items elsewhere, that a transfer of the app would lose.
+    lastMove: { moved?: number; copied?: number; failed?: number }; // What the last start moved.
+};

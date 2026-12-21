@@ -17,6 +17,8 @@
     "core.login.connectingtosite": "Connexion à votre plateforme…",
     "core.login.siteaddresshelp": "La même adresse que dans votre navigateur, avec ou sans https://.",
     "core.login.siteintro": "Scannez le code QR de votre établissement ou saisissez l'adresse de sa plateforme.",
+    "core.settings.atykeychain": "Trousseau",
+    "core.settings.atykeychainvalue": "{{$a.ingroup}} éléments sur {{$a.total}} dans {{$a.group}} ; {{$a.moved}} déplacés au démarrage, {{$a.failed}} non déplacés",
     "core.settings.oksigeniacredit": "Oksigenia Aty, par Oksigenia SL. Basée sur l'app Moodle™ (Apache 2.0), modifiée par Oksigenia SL.",
     "core.aty.biometric": "Empreinte ou visage",
     "core.aty.biometricaskdisable": "Vous pouvez vous connecter avec votre empreinte ou votre visage. Voulez-vous arrêter et vous connecter seulement avec votre code PIN ?",

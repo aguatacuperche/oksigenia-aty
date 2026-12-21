@@ -17,6 +17,8 @@
     "core.login.connectingtosite": "S'està connectant a la teva plataforma…",
     "core.login.siteaddresshelp": "La mateixa adreça que fas servir al navegador, amb o sense https://.",
     "core.login.siteintro": "Escaneja el codi QR del teu centre o escriu l'adreça de la seva plataforma.",
+    "core.settings.atykeychain": "Clauer",
+    "core.settings.atykeychainvalue": "{{$a.ingroup}} de {{$a.total}} elements a {{$a.group}}; {{$a.moved}} moguts en obrir l'app i {{$a.failed}} sense moure",
     "core.settings.oksigeniacredit": "Oksigenia Aty, d'Oksigenia SL. Basada en l'app de Moodle™ (Apache 2.0), modificada per Oksigenia SL.",
     "core.aty.biometric": "Empremta o cara",
     "core.aty.biometricaskdisable": "Pots entrar amb la teva empremta o la teva cara. Vols deixar de fer-la servir i entrar només amb el PIN?",
