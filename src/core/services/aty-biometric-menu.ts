@@ -27,6 +27,7 @@ import { CoreToasts } from '@services/overlays/toasts';
 import { CoreSites } from '@services/sites';
 import { Translate, makeSingleton } from '@singletons';
 import { CorePromiseUtils } from '@static/promise-utils';
+import { AtyNames } from '@services/aty-names';
 
 /**
  * Oksigenia Aty: the "Fingerprint or face" entry of the account menu. The app signs in with the PIN and never proposes
@@ -38,7 +39,7 @@ import { CorePromiseUtils } from '@static/promise-utils';
 export class AtyBiometricMenuHandlerService implements CoreUserProfileHandler {
 
     /** The renewal web service of Aty sites: with an empty PIN it tells whether the user has one, with a PIN it checks it. */
-    protected static readonly RENEW_FUNCTION = 'local_oksigeniaaty_renew';
+    protected static readonly RENEW = 'renew';
 
     readonly type = CoreUserProfileHandlerType.LIST_ACCOUNT_ITEM;
     name = 'AtyBiometricMenu';
@@ -49,7 +50,7 @@ export class AtyBiometricMenuHandlerService implements CoreUserProfileHandler {
      */
     async isEnabled(): Promise<boolean> {
         const site = CoreSites.getCurrentSite();
-        if (!site || !site.wsAvailable(AtyBiometricMenuHandlerService.RENEW_FUNCTION)) {
+        if (!site || !AtyNames.wsAvailable(site, AtyBiometricMenuHandlerService.RENEW)) {
             return false;
         }
 
@@ -198,7 +199,10 @@ export class AtyBiometricMenuHandlerService implements CoreUserProfileHandler {
      */
     protected async call(site: CoreSite, pin: string): Promise<AtyBiometricRenewResponse | undefined> {
         try {
-            return await site.write<AtyBiometricRenewResponse>(AtyBiometricMenuHandlerService.RENEW_FUNCTION, { pin });
+            return await site.write<AtyBiometricRenewResponse>(
+                AtyNames.wsFunction(site, AtyBiometricMenuHandlerService.RENEW),
+                { pin },
+            );
         } catch {
             return undefined;
         }

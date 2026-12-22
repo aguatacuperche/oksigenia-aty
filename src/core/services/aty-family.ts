@@ -14,7 +14,8 @@
 import { CoreSite } from '@classes/sites/site';
 
 /**
- * The start of the username of the accounts local_oksigeniaaty makes for the adults of a family (the QR of a letter).
+ * The start of the username of the accounts local_tekoaty (before, local_oksigeniaaty) makes for the adults of a family
+ * (the QR of a letter).
  */
 export const ATY_FAMILY_USERNAME_PREFIX = 'atyfamily-';
 

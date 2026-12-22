@@ -95,6 +95,12 @@ import { CORE_COURSES_MY_COURSES_CHANGED_EVENT } from '@features/courses/constan
 import { CoreSitePluginsBaseHandler } from '../classes/handlers/base-handler';
 
 /**
+ * Aty: the plugins that may run their code in the app without the other sites' tokens going: the app's own (teko, and by
+ * their old name), Tesapé and Jepyso, of the same author, and Moodle's own that bring code to the app.
+ */
+const AtyTrustedPlugins = /^(?:[a-z]+_(?:teko|oksigenia)[a-z]*|local_tesape|mod_jepyso|mod_subsection)$/;
+
+/**
  * Helper service to provide functionalities regarding site plugins. It basically has the features to load and register site
  * plugin.
  *
@@ -453,11 +459,11 @@ export class CoreSitePluginsInitService {
      * @param plugins The plugins to load.
      */
     protected async loadSitePlugins(plugins: CoreSitePluginsPlugin[]): Promise<void> {
-        // Oksigenia Aty: the sites on Oksigenia's list are trusted with each other's tokens only while every plugin that runs
-        // its code in the app is Oksigenia's. A plugin of anyone else, in one school's site, would run in the same app as
-        // the accounts of another school (a family with children in both): then the other sites' tokens go, as in Moodle's
-        // own app.
-        const onlyOurs = plugins.every((plugin) => /^[a-z]+_oksigenia[a-z]*$/.test(plugin.component));
+        // Aty: the sites on the app's list are trusted with each other's tokens only while every plugin that runs its code
+        // in the app is one of the app's own (teko, by their name before 21 December 2026 too) or Moodle's. A plugin of
+        // anyone else, in one school's site, would run in the same app as the accounts of another school (a family with
+        // children in both): then the other sites' tokens go, as in Moodle's own app.
+        const onlyOurs = plugins.every((plugin) => AtyTrustedPlugins.test(plugin.component));
         await CoreSites.deleteTokensFromOtherSites(!onlyOurs);
 
         this.courseRestrictHandlers = {};

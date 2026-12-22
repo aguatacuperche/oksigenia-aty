@@ -23,6 +23,7 @@ import { makeSingleton } from '@singletons';
 import { CoreEvents } from '@static/events';
 import { CorePromiseUtils } from '@static/promise-utils';
 import { CoreWait } from '@static/wait';
+import { AtyNames } from '@services/aty-names';
 
 /**
  * Keeps an Oksigenia Aty session from falling: before the app token expires, it renews it with the user's PIN (no
@@ -32,7 +33,7 @@ import { CoreWait } from '@static/wait';
 export class AtyRenewalService {
 
     /** The renewal web service, present only on Aty-hosted sites. */
-    protected static readonly RENEW_FUNCTION = 'local_oksigeniaaty_renew';
+    protected static readonly RENEW = 'renew';
 
     /** Offer to renew once the token is within this many seconds of expiring (14 days). */
     protected static readonly RENEW_WINDOW = 14 * 24 * 60 * 60;
@@ -118,7 +119,7 @@ export class AtyRenewalService {
         }
 
         const site = CoreSites.getCurrentSite();
-        if (!site || !site.wsAvailable(AtyRenewalService.RENEW_FUNCTION)) {
+        if (!site || !AtyNames.wsAvailable(site, AtyRenewalService.RENEW)) {
             return;
         }
 
@@ -261,7 +262,7 @@ export class AtyRenewalService {
      */
     protected async call(site: CoreSite, pin: string): Promise<AtyRenewResponse | undefined> {
         try {
-            return await site.write<AtyRenewResponse>(AtyRenewalService.RENEW_FUNCTION, { pin });
+            return await site.write<AtyRenewResponse>(AtyNames.wsFunction(site, AtyRenewalService.RENEW), { pin });
         } catch {
             return undefined;
         }

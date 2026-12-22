@@ -39,6 +39,7 @@ import { CoreSharedModule } from '@/core/shared.module';
 import { CoreSiteLogoComponent } from '../../../../components/site-logo/site-logo';
 import { CoreLoginExceededAttemptsComponent } from '../../components/exceeded-attempts/exceeded-attempts';
 import { CoreLoginIdentityProviderComponent } from '../../components/identity-provider/identity-provider';
+import { AtyNames } from '@services/aty-names';
 
 /**
  * Page to enter the user password to reconnect to a site.
@@ -77,7 +78,7 @@ export default class CoreLoginReconnectPage implements OnInit, OnDestroy {
     siteConfig?: CoreSitePublicConfigResponse;
     redirectData?: CoreRedirectPayload;
     showLoginForm = true;
-    atySite = false; // Oksigenia Aty: the site has local_oksigeniaaty, so a new link or QR code signs the user back in.
+    atySite = false; // Aty: the site has local_tekoaty (or local_oksigeniaaty), so a new link or QR code signs the user back in.
 
     protected viewLeft = false;
     protected eventThrown = false;
@@ -137,7 +138,7 @@ export default class CoreLoginReconnectPage implements OnInit, OnDestroy {
                 throw new CoreError('Invalid site');
             }
 
-            this.atySite = this.site.wsAvailable('local_oksigeniaaty_renew');
+            this.atySite = AtyNames.wsAvailable(this.site, 'renew');
 
             this.siteInfo = {
                 id: this.siteId,

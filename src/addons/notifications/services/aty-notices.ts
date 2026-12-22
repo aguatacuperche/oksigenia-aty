@@ -23,6 +23,7 @@ import { CoreTime } from '@static/time';
 import { Translate, makeSingleton } from '@singletons';
 import { AddonNotifications, AddonNotificationsNotificationMessageFormatted } from './notifications';
 import { ADDONS_NOTIFICATIONS_READ_CHANGED_EVENT } from '../constants';
+import { AtyNames } from '@services/aty-names';
 
 /**
  * Oksigenia Aty: the notices in two, what asks something of the person and what is only for knowing, as the site says
@@ -32,7 +33,7 @@ import { ADDONS_NOTIFICATIONS_READ_CHANGED_EVENT } from '../constants';
 export class AddonNotificationsAtyNoticesProvider {
 
     protected static readonly ROOT_CACHE_KEY = 'mmaNotifications:aty:';
-    protected static readonly WS = 'local_oksigeniaaty_get_notices';
+    protected static readonly WS = 'get_notices';
 
     /**
      * Whether the site says which notices ask something.
@@ -43,7 +44,7 @@ export class AddonNotificationsAtyNoticesProvider {
     async isAvailable(siteId?: string): Promise<boolean> {
         const site = await CoreSites.getSite(siteId);
 
-        return site.wsAvailable(AddonNotificationsAtyNoticesProvider.WS);
+        return AtyNames.wsAvailable(site, AddonNotificationsAtyNoticesProvider.WS);
     }
 
     /**
@@ -60,7 +61,7 @@ export class AddonNotificationsAtyNoticesProvider {
             ...CoreSites.getReadingStrategyPreSets(options.readingStrategy),
         };
         const result = await site.read<AddonNotificationsAtyGetNoticesWSResponse>(
-            AddonNotificationsAtyNoticesProvider.WS,
+            AtyNames.wsFunction(site, AddonNotificationsAtyNoticesProvider.WS),
             { countonly: false },
             preSets,
         );
@@ -81,7 +82,7 @@ export class AddonNotificationsAtyNoticesProvider {
     async getCount(siteId?: string): Promise<number> {
         const site = await CoreSites.getSite(siteId);
         const result = await site.read<AddonNotificationsAtyGetNoticesWSResponse>(
-            AddonNotificationsAtyNoticesProvider.WS,
+            AtyNames.wsFunction(site, AddonNotificationsAtyNoticesProvider.WS),
             { countonly: true },
             {
                 cacheKey: AddonNotificationsAtyNoticesProvider.ROOT_CACHE_KEY + 'count',
@@ -148,7 +149,10 @@ export class AddonNotificationsAtyNoticesProvider {
      */
     async markUnread(id: number, siteId?: string): Promise<boolean> {
         const site = await CoreSites.getSite(siteId);
-        const result = await site.write<{ done: boolean }>('local_oksigeniaaty_mark_notice_unread', { notificationid: id });
+        const result = await site.write<{ done: boolean }>(
+            AtyNames.wsFunction(site, 'mark_notice_unread'),
+            { notificationid: id },
+        );
         await AddonNotifications.invalidateNotificationsList(site.getId());
         await this.invalidate(site.getId());
         CoreEvents.trigger(ADDONS_NOTIFICATIONS_READ_CHANGED_EVENT, { time: CoreTime.timestamp() }, site.getId());

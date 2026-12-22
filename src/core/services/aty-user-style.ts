@@ -18,6 +18,7 @@ import { CoreStyleHandler, CoreStyles, CoreStylesService } from '@features/style
 import { CoreSites, CoreSitesReadingStrategy } from '@services/sites';
 import { makeSingleton } from '@singletons';
 import { CorePromiseUtils } from '@static/promise-utils';
+import { AtyNames } from '@services/aty-names';
 
 /**
  * Oksigenia Aty: a user's own brand on top of the site's sheet. In a site shared by several schools or libraries (such
@@ -29,7 +30,7 @@ import { CorePromiseUtils } from '@static/promise-utils';
 export class AtyUserStyleService implements CoreStyleHandler {
 
     /** The web service, present only on sites with local_oksigeniaaty 0.5.26 or later. */
-    protected static readonly FUNCTION = 'local_oksigeniaaty_get_user_style';
+    protected static readonly FUNCTION = 'get_user_style';
 
     name = 'atyuserstyle';
     priority = 1100; // After the site's own sheet (mobilecssurl, 1000).
@@ -50,7 +51,7 @@ export class AtyUserStyleService implements CoreStyleHandler {
         }
         const site = await CorePromiseUtils.ignoreErrors(CoreSites.getSite(siteId));
 
-        return !!site && !site.isLoggedOut() && site.wsAvailable(AtyUserStyleService.FUNCTION);
+        return !!site && !site.isLoggedOut() && AtyNames.wsAvailable(site, AtyUserStyleService.FUNCTION);
     }
 
     /**
@@ -59,7 +60,7 @@ export class AtyUserStyleService implements CoreStyleHandler {
     async getStyle(siteId?: string): Promise<string> {
         const site = await CoreSites.getSite(siteId);
         const result = await CorePromiseUtils.ignoreErrors(site.read<{ css: string }>(
-            AtyUserStyleService.FUNCTION,
+            AtyNames.wsFunction(site, AtyUserStyleService.FUNCTION),
             {},
             CoreSites.getReadingStrategyPreSets(CoreSitesReadingStrategy.PREFER_NETWORK),
         ));

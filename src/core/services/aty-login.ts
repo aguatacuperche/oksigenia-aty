@@ -33,6 +33,7 @@ import { CorePromiseUtils } from '@static/promise-utils';
 import { CoreSSO } from '@static/sso';
 
 import { CoreConstants } from '../constants';
+import { AtyNames } from '@services/aty-names';
 
 /**
  * What local/oksigeniaaty/token.php answers when the app exchanges a one-time key.
@@ -142,8 +143,9 @@ export class AtyLoginService {
     }
 
     /**
-     * Turn an Aty magic link (https://.../local/oksigeniaaty/open.php?key=...) into the app's sign-in scheme, so a QR
-     * or link that any camera can open also signs in when scanned with the app itself. Returns undefined otherwise.
+     * Turn an Aty magic link (https://.../local/tekoaty/open.php?key=..., or by the plugin's old name) into the app's
+     * sign-in scheme, so a QR or link that any camera can open also signs in when scanned with the app itself. Returns
+     * undefined otherwise.
      *
      * @param url The scanned or opened URL.
      * @returns The sign-in scheme URL, or undefined.
@@ -153,7 +155,7 @@ export class AtyLoginService {
             return undefined;
         }
 
-        const match = url.match(/^(https:\/\/.+?)\/local\/oksigeniaaty\/open\.php(?:\?|$)/i);
+        const match = url.match(new RegExp(`^(https://.+?)/local/${AtyNames.FOLDER}/open\\.php(?:\\?|$)`, 'i'));
         if (!match) {
             return undefined;
         }
@@ -249,7 +251,8 @@ export class AtyLoginService {
             // question and the PIN pad do not sit on top of it.
             await this.closeSideModals();
 
-            const tokenUrl = `${siteUrl}/local/oksigeniaaty/token.php`;
+            // The plugin's page by its new name; a site that still has the old plugin, by the old one.
+            const tokenUrl = await this.tokenPage(siteUrl);
 
             // Exchange the key for a token. If the user has set a PIN, the server asks for it without consuming the
             // key, so we can prompt and retry until it is right (or the user cancels). All of the pad's wording is
@@ -268,7 +271,7 @@ export class AtyLoginService {
                 if (outcome.forgot) {
                     // Send the user to the PIN recovery page, and abort this sign-in. Imported lazily to avoid a cycle.
                     const { CoreOpener } = await import('@static/opener');
-                    CoreOpener.openInApp(`${siteUrl}/local/oksigeniaaty/forgotpin.php`);
+                    CoreOpener.openInApp(tokenUrl.replace(/token\.php$/, 'forgotpin.php'));
 
                     throw new CoreCustomURLSchemesHandleError(new CoreCanceledError());
                 }
@@ -433,6 +436,25 @@ export class AtyLoginService {
     }
 
     /**
+     * The plugin's token page on a site: by its new name, unless the site still has the plugin by its old one (21 December
+     * 2026). Its sheet, always there and never a page that answers an error, says which.
+     *
+     * @param siteUrl The site's address.
+     * @returns The token page.
+     */
+    protected async tokenPage(siteUrl: string): Promise<string> {
+        const page = AtyNames.page(siteUrl, 'token.php');
+        try {
+            await CoreWS.sendHTTPRequest(AtyNames.page(siteUrl, 'styles.css'), { method: 'head' });
+
+            return page;
+        } catch (error) {
+            // Only a plugin that is not there sends the app to the old name: anything else, the new page will tell.
+            return (error as { status?: number })?.status === 404 ? AtyNames.oldPage(siteUrl, 'token.php') : page;
+        }
+    }
+
+    /**
      * POST a one-time key (and an optional PIN) to the site's token.php and return its parsed answer.
      *
      * Uses the native HTTP so it bypasses CORS; the key travels in the POST body, out of logs and the URL.
@@ -533,7 +555,12 @@ export class AtyLoginService {
         }
 
         try {
-            await CoreWS.call('local_oksigeniaaty_set_pin', { pin }, { wsToken: token, siteUrl });
+            try {
+                await CoreWS.call(`${AtyNames.PLUGIN}_set_pin`, { pin }, { wsToken: token, siteUrl });
+            } catch {
+                // A site that still has the plugin under its old name.
+                await CoreWS.call(`${AtyNames.OLD_PLUGIN}_set_pin`, { pin }, { wsToken: token, siteUrl });
+            }
         } catch {
             // Not critical: they stay signed in and can set a PIN another time. But say so, or they would trust a PIN
             // that does not exist.

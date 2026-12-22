@@ -70,6 +70,7 @@ import { CorePromiseUtils } from '@static/promise-utils';
 import { CoreOpener } from '@static/opener';
 import { CoreAlerts } from './overlays/alerts';
 import { CoreErrorLogs } from '@static/error-logs';
+import { AtyNames } from '@services/aty-names';
 
 export const CORE_SITE_SCHEMAS = new InjectionToken<CoreSiteSchema[]>('CORE_SITE_SCHEMAS');
 export const CORE_SITE_CURRENT_SITE_ID_CONFIG = 'current_site_id';
@@ -763,6 +764,8 @@ export class CoreSitesProvider {
             username,
             password,
             service,
+            // Aty: the site may give the launch page of its second factor by the plugin's new name.
+            ...AtyNames.KNOWS_TEKO,
         };
         const loginUrl = `${siteUrl}/login/token.php?lang=${lang}`;
         let data: CoreSitesLoginTokenResponse;
@@ -791,10 +794,11 @@ export class CoreSitesProvider {
             return { token: data.token, siteUrl, privateToken: data.privatetoken };
         }
 
-        // Aty: the site asks this person for a second factor (local_oksigeniaaty). Its sign-in page takes over, with the
-        // password already checked there, and gives the token back as a sign-in in the browser does.
+        // Aty: the site asks this person for a second factor (local_tekoaty, before local_oksigeniaaty). Its sign-in page
+        // takes over, with the password already checked there, and gives the token back as a sign-in in the browser does.
         const launchUrl = data.oksigeniaatylaunch;
-        if (launchUrl && CoreUrl.sameDomainAndPath(launchUrl, `${siteUrl}/local/oksigeniaaty/launch.php`)) {
+        if (launchUrl && (CoreUrl.sameDomainAndPath(launchUrl, AtyNames.page(siteUrl, 'launch.php'))
+                || CoreUrl.sameDomainAndPath(launchUrl, AtyNames.oldPage(siteUrl, 'launch.php')))) {
             throw new CoreLoginError({
                 message: data.error ?? '',
                 debug: { code: ATY_SECOND_FACTOR, details: launchUrl },

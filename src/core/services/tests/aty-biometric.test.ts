@@ -50,7 +50,7 @@ describe('AtyBiometric', () => {
     const menu = AtyBiometricMenuHandler as unknown as { toggle(): Promise<void> };
 
     /**
-     * An account's site, with the renewal web service of local_oksigeniaaty.
+     * An account's site, with the renewal web service of local_tekoaty (and by its old name, as the sites keep it).
      *
      * @param account The account.
      * @returns The site, and the PINs it was sent.
@@ -60,7 +60,10 @@ describe('AtyBiometric', () => {
         const site = {
             getId: () => account.id,
             getURL: () => account.siteUrl,
-            write: async (_fn: string, { pin }: { pin: string }) => {
+            wsAvailable: (name: string) => ['local_tekoaty_renew', 'local_oksigeniaaty_renew'].includes(name),
+            write: async (fn: string, { pin }: { pin: string }) => {
+                // The app calls the plugin by its new name where the site has it.
+                expect(fn).toBe('local_tekoaty_renew');
                 pins.push(pin);
 
                 return pin === account.pin
